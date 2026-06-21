@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RoomieMatch - 룸메이트 매칭 서비스</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <!-- Google Fonts (Noto Sans KR) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background-color: #f3f4f6;
+        }
+    </style>
+</head>
+<body class="text-gray-800 min-h-screen flex flex-col">
+
+    <!-- 헤더 영역 -->
+    <header class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-2">
+                <span class="text-2xl">🤝</span>
+                <h1 class="text-xl font-bold text-blue-600 tracking-tight">RoomieMatch</h1>
+            </div>
+            <!-- 내비게이션 탭 메뉴 -->
+            <nav class="flex space-x-1 md:space-x-6 text-xs md:text-sm font-medium text-gray-600">
+                <button id="tab-matching" onclick="switchTab('matching')" class="text-blue-600 border-b-2 border-blue-600 pb-1 px-2 font-bold focus:outline-none">성향 매칭</button>
+                <button id="tab-rules" onclick="switchTab('rules')" class="hover:text-blue-600 pb-1 px-2 transition focus:outline-none">공동생활 규칙</button>
+                <button id="tab-community" onclick="switchTab('community')" class="hover:text-blue-600 pb-1 px-2 transition focus:outline-none">커뮤니티</button>
+            </nav>
+            <div class="hidden sm:block text-xs bg-green-100 text-green-800 font-semibold px-2.5 py-1 rounded-full">
+                학생 인증 완료 (@*.ac.kr)
+            </div>
+        </div>
+    </header>
+
+    <!-- 메인 컨텐츠 영역 -->
+    <main class="max-w-6xl mx-auto px-4 py-8 flex-grow w-full">
+        
+        <!-- ================= [탭 1: 성향 매칭] ================= -->
+        <div id="content-matching" class="tab-content">
+            <div class="mb-6">
+                <h2 class="text-2xl font-bold text-gray-900">나와 잘 맞는 룸메이트 찾기</h2>
+                <p class="text-sm text-gray-600 mt-1">좌측 설문지에 본인의 생활 패턴을 입력하면, 일치율이 높은 하우스메이트를 실시간으로 추천해 드립니다.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                <!-- 왼쪽: 성향 입력 폼 -->
+                <section class="lg:col-span-5 bg-white p-6 rounded-2xl shadow-sm border border-gray-100 h-fit">
+                    <div class="flex items-center space-x-2 pb-4 mb-6 border-b border-gray-100">
+                        <span class="text-lg">📝</span>
+                        <h3 class="text-lg font-bold text-gray-900">내 라이프스타일 프로필</h3>
+                    </div>
+
+                    <form id="profileForm" onsubmit="event.preventDefault();">
+                        <!-- 수면 패턴 -->
+                        <div class="mb-5">
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">🌙 취침 / 기상 시간</label>
+                            <div class="grid grid-cols-3 gap-2">
+                                <label class="flex items-center justify-center border rounded-xl p-2 text-xs font-medium cursor-pointer bg-blue-50 border-blue-500 text-blue-700 select-none">
+                                    <input type="radio" name="sleep" value="early" class="hidden" checked onchange="updateRadioStyles(this)"> 22시 이전
+                                </label>
+                                <label class="flex items-center justify-center border rounded-xl p-2 text-xs font-medium cursor-pointer border-gray-200 hover:bg-gray-50 select-none">
+                                    <input type="radio" name="sleep" value="normal" class="hidden" onchange="updateRadioStyles(this)"> 22시 ~ 24시
+                                </label>
+                                <label class="flex items-center justify-center border rounded-xl p-2 text-xs font-medium cursor-pointer border-gray-200 hover:bg-gray-50 select-none">
+                                    <input type="radio" name="sleep" value="late" class="hidden" onchange="updateRadioStyles(this)"> 24시 이후
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- 흡연 여부 -->
+                        <div class="mb-5">
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">🚬 흡연 여부</label>
+                            <div class="grid grid-cols-2 gap-2">
+                                <label class="flex items-center justify-center border rounded-xl p-2 text-xs font-medium cursor-pointer bg-blue-50 border-blue-500 text-blue-700 select-none">
+                                    <input type="radio" name="smoke" value="non-smoker" class="hidden" checked onchange="updateRadioStyles(this)"> 비흡연
+                                </label>
+                                <label class="flex items-center justify-center border rounded-xl p-2 text-xs font-medium cursor-pointer border-gray-200 hover:bg-gray-50 select-none">
+                                    <input type="radio" name="smoke" value="smoker" class="hidden" onchange="updateRadioStyles(this)"> 흡연
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- 청소 주기 -->
+                        <div class="mb-5">
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">🧹 청소 스타일</label>
+                            <div class="grid grid-cols-3 gap-2">
+                                <label class="flex items-center justify-center border rounded-xl p-2 text-xs font-medium cursor-pointer bg-blue-50 border-blue-500 text-blue-700 select-none">
+                                    <input type="radio" name="clean" value="daily" class="hidden" checked onchange="updateRadioStyles(this)"> 매일 깔끔히
+                                </label>
+                                <label class="flex items-center justify-center border rounded-xl p-2 text-xs font-medium cursor-pointer border-gray-200 hover:bg-gray-50 select-none">
+                                    <input type="radio" name="clean" value="weekly" class="hidden" onchange="updateRadioStyles(this)"> 주 1~2회
+                                </label>
+                                <label class="flex items-center justify-center border rounded-xl p-2 text-xs font-medium cursor-pointer border-gray-200 hover:bg-gray-50 select-none">
+                                    <input type="radio" name="clean" value="free" class="hidden" onchange="updateRadioStyles(this)"> 몰아서 한방에
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- 친목 성향 -->
+                        <div class="mb-5">
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">🏠 외부 친구 초대 규칙</label>
+                            <div class="grid grid-cols-3 gap-2">
+                                <label class="flex items-center justify-center border rounded-xl p-2 text-xs font-medium cursor-pointer bg-blue-50 border-blue-500 text-blue-700 select-none">
+                                    <input type="radio" name="invite" value="never" class="hidden" checked onchange="updateRadioStyles(this)"> 절대 불가
+                                </label>
+                                <label class="flex items-center justify-center border rounded-xl p-2 text-xs font-medium cursor-pointer border-gray-200 hover:bg-gray-50 select-none">
+                                    <input type="radio" name="invite" value="agree" class="hidden" onchange="updateRadioStyles(this)"> 사전 동의 필수
+                                </label>
+                                <label class="flex items-center justify-center border rounded-xl p-2 text-xs font-medium cursor-pointer border-gray-200 hover:bg-gray-50 select-none">
+                                    <input type="radio" name="invite" value="free" class="hidden" onchange="updateRadioStyles(this)"> 비교적 자유로움
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- 소음 민감도 -->
+                        <div class="mb-6">
+                            <div class="flex justify-between items-center mb-2">
+                                <label class="text-sm font-semibold text-gray-700">🎧 소음 민감도</label>
+                                <span id="noiseLabel" class="text-xs font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded">낮음 (둔감함)</span>
+                            </div>
+                            <input type="range" id="noiseSlider" min="1" max="3" value="1" step="1" class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-blue-600" oninput="updateNoiseLabel(this.value)">
+                            <div class="flex justify-between text-[10px] text-gray-400 px-1 mt-1">
+                                <span>낮음</span>
+                                <span>보통</span>
+                                <span>높음</span>
+                            </div>
+                        </div>
+
+                        <button type="button" onclick="calculateMatching()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-xl shadow-md transition duration-200 flex items-center justify-center space-x-2 text-sm">
+                            <span>⚡</span>
+                            <span>내 성향 실시간 반영하기</span>
+                        </button>
+                    </form>
+                </section>
+
+                <!-- 오른쪽: 추천 리스트 -->
+                <section class="lg:col-span-7 flex flex-col space-y-4">
+                    <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100 flex flex-wrap items-center justify-between gap-3">
+                        <span class="text-sm font-bold text-gray-700">🎯 매칭 정렬 및 필터</span>
+                        <div class="flex space-x-4">
+                            <label class="inline-flex items-center text-xs font-medium text-gray-600 cursor-pointer select-none">
+                                <input type="checkbox" id="filterSmoke" onchange="filterAndRender()" class="rounded border-gray-300 text-blue-600 focus:ring-blue-500 mr-1.5 h-4 w-4">
+                                비흡연자만 보기
+                            </label>
+                            <label class="inline-flex items-center text-xs font-medium text-gray-600 cursor-pointer select-none">
+                                <input type="checkbox" id="filterSleep" onchange="filterAndRender()" class="rounded border-gray-300 text-blue-600 focus:ring-blue-500 mr-1.5 h-4 w-4">
+                                수면 성향 일치만 보기
+                            </label>
+                        </div>
+                    </div>
+                    <div id="roommateContainer" class="space-y-4"></div>
+                </section>
+            </div>
+        </div>
+
+        <!-- ================= [탭 2: 공동생활 규칙] ================= -->
+        <div id="content-rules" class="tab-content hidden">
+            <div class="mb-6">
+                <h2 class="text-2xl font-bold text-gray-900">공동생활 규칙 조율</h2>
+                <p class="text-sm text-gray-600 mt-1">룸메이트와 매칭된 후 함께 거주하며 지킬 우리 방만의 핵심 규칙을 설정하고 조율합니다.</p>
+            </div>
+
+            <div class="max-w-3xl mx-auto bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-gray-100">
+                <div class="flex items-center space-x-2 pb-4 mb-6 border-b border-gray-100">
+                    <span class="text-lg">📜</span>
+                    <h3 class="text-lg font-bold text-gray-900">하우스 규칙 협약서</h3>
+                </div>
+
+                <div class="space-y-6">
+                    <div>
+                        <h4 class="text-sm font-bold text-gray-800 mb-3">1. 청소 구역 및 주기 분담</h4>
+                        <select class="w-full bg-gray-50 border border-gray-200 text-sm rounded-xl p-3 focus:outline-none focus:border-blue-500">
+                            <option>각자 사용한 공간은 즉시 청소, 공용 공간(화장실/거실)은 매주 주말 교대로 실시</option>
+                            <option>구역을 엄격히 지정 (A: 방/거실, B: 화장실/주방) 후 격주로 로테이션</option>
+                            <option>매일 밤 10시 공동 청소 시간 10분 운영</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <h4 class="text-sm font-bold text-gray-800 mb-3">2. 취침 및 소음 제어</h4>
+                        <select class="w-full bg-gray-50 border border-gray-200 text-sm rounded-xl p-3 focus:outline-none focus:border-blue-500">
+                            <option>자정(24:00) 이후에는 메인 전등 소등 및 이어폰 필수 착용</option>
+                            <option>새벽 1시 이후 휴대폰 통화는 베란다 또는 복도 나가서 수행</option>
+                            <option>특별히 수면을 방해하지 않는 선에서 자유롭게 스탠드 활용 가능</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <h4 class="text-sm font-bold text-gray-800 mb-3">3. 소모품 및 공공비용 분담</h4>
+                        <select class="w-full bg-gray-50 border border-gray-200 text-sm rounded-xl p-3 focus:outline-none focus:border-blue-500">
+                            <option>종량제 봉투, 휴지, 세제 등 공용 물품은 모바일 정산(1/N) 시스템 활용</option>
+                            <option>공용 물품 통장을 개설하여 매달 각자 10,000원씩 정기 납부</option>
+                            <option>각자 필요한 소모품은 철저하게 개인 구매 및 개인 사용</option>
+                        </select>
+                    </div>
+
+                    <div class="bg-blue-50 p-4 rounded-xl border border-blue-100 mt-8">
+                        <label class="flex items-start text-xs text-blue-800 cursor-pointer select-none">
+                            <input type="checkbox" id="signAgreement" class="rounded border-blue-300 text-blue-600 focus:ring-blue-500 mt-0.5 mr-2 h-4 w-4">
+                            <span>본 조율안은 상호 간의 충분한 대화 후 합의 하에 작성되었음을 확인하며, 위 규칙을 위반할 시 공동생활 해지 사유가 될 수 있음에 동의합니다.</span>
+                        </label>
+                    </div>
+
+                    <button type="button" onclick="signRules()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-xl shadow-md transition duration-200 text-sm">
+                        ✒️ 디지털 서명 및 공동생활 규칙 체결하기
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= [탭 3: 커뮤니티] ================= -->
+        <div id="content-community" class="tab-content hidden">
+            <div class="mb-6">
+                <h2 class="text-2xl font-bold text-gray-900">익명 게시판 / 커뮤니티</h2>
+                <p class="text-sm text-gray-600 mt-1">자취방 매칭 팁, 룸메이트 관련 고민, 생활 정보 등을 자유롭게 공유하는 소통 공간입니다.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- 왼쪽: 게시글 목록 (2열 차지) -->
+                <div class="lg:col-span-2 space-y-4">
+                    <div id="boardContainer" class="space-y-4">
+                        <!-- 기본 Mock 게시글들 -->
+                    </div>
+                </div>
+
+                <!-- 오른쪽: 새 글 작성 폼 (1열 차지) -->
+                <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-100 h-fit">
+                    <h3 class="text-sm font-bold text-gray-900 mb-4 flex items-center gap-1.5">
+                        <span>✏️</span> 새 게시글 작성
+                    </h3>
+                    <form id="boardForm" onsubmit="event.preventDefault();">
+                        <div class="mb-3">
+                            <label class="block text-xs font-bold text-gray-500 mb-1">제목</label>
+                            <input type="text" id="postTitle" placeholder="제목을 입력하세요" class="w-full border border-gray-200 text-sm rounded-xl p-2.5 focus:outline-none focus:border-blue-500 bg-gray-50" required>
+                        </div>
+                        <div class="mb-4">
+                            <label class="block text-xs font-bold text-gray-500 mb-1">내용</label>
+                            <textarea id="postContent" rows="4" placeholder="내용을 상세히 적어주세요 (예: 2학기 자취방 같이 구할 분)" class="w-full border border-gray-200 text-sm rounded-xl p-2.5 focus:outline-none focus:border-blue-500 bg-gray-50 resize-none" required></textarea>
+                        </div>
+                        <button type="button" onclick="addNewPost()" class="w-full bg-gray-900 hover:bg-black text-white font-bold py-2.5 rounded-xl text-xs transition">
+                            등록하기
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- 푸터 영역 -->
+    <footer class="bg-white border-t border-gray-200 mt-12 py-6">
+        <div class="max-w-6xl mx-auto px-4 text-center text-xs text-gray-400">
+            &copy; 2026 RoomieMatch. 대학 SW 프로그래밍의 이해 실습 과제물.
+        </div>
+    </footer>
+
+    <!-- 비즈니스 로직 및 인터랙션 자바스크립트 -->
+    <script>
+        /* --- [탭 전환 스크립트] --- */
+        function switchTab(tabName) {
+            // 모든 컨텐츠 숨기기
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            // 모든 탭 버튼 흐리게 처리
+            document.querySelectorAll('nav button').forEach(btn => {
+                btn.className = "hover:text-blue-600 pb-1 px-2 transition focus:outline-none";
+            });
+
+            // 선택한 탭 보이기 및 스타일 적용
+            document.getElementById(`content-${tabName}`).classList.remove('hidden');
+            document.getElementById(`tab-${tabName}`).className = "text-blue-600 border-b-2 border-blue-600 pb-1 px-2 font-bold focus:outline-none";
+        }
+
+        /* --- [탭 1: 성향 매칭 로직] --- */
+        const mockRoommates = [
+            { name: "김민준", tags: ["#아침형인간", "#깔끔지왕", "#개인주의"], preferences: { sleep: "early", smoke: "non-smoker", clean: "daily", invite: "never", noise: 2 } },
+            { name: "이서연", tags: ["#야행성", "#비흡연", "#친구환영"], preferences: { sleep: "late", smoke: "non-smoker", clean: "weekly", invite: "free", noise: 1 } },
+            { name: "박지훈", tags: ["#무난함", "#흡연가능", "#수다쟁이"], preferences: { sleep: "normal", smoke: "smoker", clean: "weekly", invite: "agree", noise: 3 } },
+            { name: "최수아", tags: ["#얼리버드", "#절대비흡연", "#조용함"], preferences: { sleep: "early", smoke: "non-smoker", clean: "daily", invite: "agree", noise: 3 } }
+        ];
+
+        let currentMatches = [];
+
+        function updateRadioStyles(inputElement) {
+            const name = inputElement.name;
+            const groupLabels = document.querySelectorAll(`input[name="${name}"]`);
+            groupLabels.forEach(input => {
+                const parent = input.parentElement;
+                if (input.checked) {
+                    parent.className = "flex items-center justify-center border rounded-xl p-2 text-xs font-medium cursor-pointer bg-blue-50 border-blue-500 text-blue-700 select-none";
+                } else {
+                    parent.className = "flex items-center justify-center border rounded-xl p-2 text-xs font-medium cursor-pointer border-gray-200 hover:bg-gray-50 select-none";
+                }
+            });
+        }
+
+        function updateNoiseLabel(val) {
+            const label = document.getElementById('noiseLabel');
+            if (val == 1) label.innerText = "낮음 (둔감함)";
+            else if (val == 2) label.innerText = "보통 (평범)";
+            else if (val == 3) label.innerText = "높음 (예민함)";
+        }
+
+        function getUserPreferences() {
+            return {
+                sleep: document.querySelector('input[name="sleep"]:checked').value,
+                smoke: document.querySelector('input[name="smoke"]:checked').value,
+                clean: document.querySelector('input[name="clean"]:checked').value,
+                invite: document.querySelector('input[name="invite"]:checked').value,
+                noise: parseInt(document.getElementById('noiseSlider').value)
+            };
+        }
+
+        function calculateMatching() {
+            const user = getUserPreferences();
+            currentMatches = mockRoommates.map(roommate => {
+                let score = 0;
+                if (user.sleep === roommate.preferences.sleep) score += 1;
+                if (user.smoke === roommate.preferences.smoke) score += 1;
+                if (user.clean === roommate.preferences.clean) score += 1;
+                if (user.invite === roommate.preferences.invite) score += 1;
+                if (Math.abs(user.noise - roommate.preferences.noise) <= 1) score += 1;
+                return { ...roommate, matchPercent: Math.round((score / 5) * 100) };
+            });
+            currentMatches.sort((a, b) => b.matchPercent - a.matchPercent);
+            filterAndRender();
+        }
+
+        function filterAndRender() {
+            const showOnlyNonSmoker = document.getElementById('filterSmoke').checked;
+            const showOnlySleepMatch = document.getElementById('filterSleep').checked;
+            const user = getUserPreferences();
+            const container = document.getElementById('roommateContainer');
+            container.innerHTML = '';
+
+            let filtered = [...currentMatches];
+            if (showOnlyNonSmoker) filtered = filtered.filter(r => r.preferences.smoke === 'non-smoker');
+            if (showOnlySleepMatch) filtered = filtered.filter(r => r.preferences.sleep === user.sleep);
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="bg-white p-8 rounded-xl text-center border border-gray-100 text-gray-500 text-sm">🔍 조건에 일치하는 대상이 없습니다.</div>`;
+                return;
+            }
+
+            filtered.forEach(person => {
+                let colorClass = "bg-blue-600", textClass = "text-blue-600";
+                if (person.matchPercent < 50) { colorClass = "bg-gray-400"; textClass = "text-gray-500"; }
+                else if (person.matchPercent < 80) { colorClass = "bg-indigo-500"; textClass = "text-indigo-600"; }
+
+                container.insertAdjacentHTML('beforeend', `
+                    <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition hover:shadow-md">
+                        <div class="flex items-start space-x-4">
+                            <div class="w-11 h-11 rounded-full bg-gradient-to-tr from-blue-400 to-indigo-500 flex items-center justify-center text-white font-bold text-sm shadow-sm">${person.name[0]}</div>
+                            <div>
+                                <div class="flex items-center space-x-2">
+                                    <h4 class="font-bold text-gray-900">${person.name}</h4>
+                                    <span class="text-[10px] bg-blue-100 text-blue-700 font-semibold px-1.5 py-0.5 rounded">인증 완료</span>
+                                </div>
+                                <div class="flex space-x-1.5 mt-2">${person.tags.map(tag => `<span class="text-[10px] bg-gray-100 text-gray-600 px-2 py-0.5 rounded-md">${tag}</span>`).join('')}</div>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between sm:justify-end gap-6 border-t sm:border-t-0 pt-3 sm:pt-0 border-gray-50">
+                            <div class="text-right min-w-[80px]">
+                                <span class="text-[10px] text-gray-400 font-medium">성향 일치율</span>
+                                <div class="text-base font-black ${textClass}">${person.matchPercent}%</div>
+                            </div>
+                            <div class="flex space-x-2">
+                                <button onclick="alert('${person.name}님의 가상 프로필 정보입니다.')" class="px-2.5 py-1.5 text-xs text-gray-600 bg-gray-50 border border-gray-200 rounded-lg">상세보기</button>
+                                <button onclick="alert('${person.name}님에게 매칭 신청이 전송되었습니다.')" class="px-2.5 py-1.5 text-xs text-white bg-blue-600 rounded-lg font-bold">신청</button>
+                            </div>
+                        </div>
+                    </div>
+                `);
+            });
+        }
+
+        /* --- [탭 2: 공동생활 규칙 조율] --- */
+        function signRules() {
+            const checkbox = document.getElementById('signAgreement');
+            if (!checkbox.checked) {
+                alert("규칙 체결을 위해 위 서명 확인 동의란에 체크해주세요.");
+                return;
+            }
+            alert("✒️ 성향 협약 서명이 성공적으로 승인되었습니다! 체결된 규칙 문서가 디지털 보관함에 안전하게 저장됩니다.");
+        }
+
+        /* --- [탭 3: 커뮤니티 게시판] --- */
+        const mockPosts = [
+            { id: 1, title: "정릉 쪽 2학기 양도방이나 같이 방 구하실 분", content: "종강 전 미리 맞춰서 계약하고 들어가면 좋겠어요. 흡연자분은 정중히 사양합니다!!", time: "10분 전", comments: 3 },
+            { id: 2, title: "에어컨 트는 온도로 룸메랑 싸웠는데 제가 예민한가요..?", content: "저는 24도 맞춰놓고 살고 싶은데 룸메는 26도 넘어가야 튼다고 해서 매일 밤마다 더워 죽겠습니다ㅠㅠ", time: "2시간 전", comments: 7 }
+        ];
+
+        function renderPosts() {
+            const container = document.getElementById('boardContainer');
+            container.innerHTML = '';
+            mockPosts.forEach(post => {
+                container.insertAdjacentHTML('beforeend', `
+                    <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-100 transition hover:shadow-md">
+                        <div class="flex justify-between items-start mb-2">
+                            <h4 class="font-bold text-gray-900 hover:text-blue-600 cursor-pointer text-sm md:text-base">${post.title}</h4>
+                            <span class="text-[11px] text-gray-400 whitespace-nowrap ml-2">${post.time}</span>
+                        </div>
+                        <p class="text-xs md:text-sm text-gray-600 line-clamp-2 mb-3 leading-relaxed">${post.content}</p>
+                        <div class="flex items-center text-xs text-gray-400 gap-2">
+                            <span>👤 익명</span>
+                            <span>•</span>
+                            <span class="text-blue-600 font-medium">💬 댓글 ${post.comments}개</span>
+                        </div>
+                    </div>
+                `);
+            });
+        }
+
+        function addNewPost() {
+            const titleInput = document.getElementById('postTitle');
+            const contentInput = document.getElementById('postContent');
+
+            if (!titleInput.value.trim() || !contentInput.value.trim()) {
+                alert("제목과 내용을 모두 채워주세요.");
+                return;
+            }
+
+            const newPost = {
+                id: mockPosts.length + 1,
+                title: titleInput.value,
+                content: contentInput.value,
+                time: "방금 전",
+                comments: 0
+            };
+
+            mockPosts.unshift(newPost); // 최신글이 맨 위에 오도록 추가
+            renderPosts();
+
+            titleInput.value = '';
+            contentInput.value = '';
+            alert("게시글이 성공적으로 등록되었습니다!");
+        }
+
+        // 초기 구동
+        window.onload = function() {
+            calculateMatching();
+            renderPosts();
+        };
+    </script>
+</body>
+</html>
